@@ -1,0 +1,10 @@
+{
+  "client_id": "universe",
+  "name": "Updating Universe",
+  "description": "Персонажи SMP AEF и вход в лаунчер",
+  "redirect_uris": ["https://universe.updspace.com/api/v1/universe/oidc/callback"],
+  "allowed_scopes": ["openid"],
+  "grant_types": ["authorization_code"],
+  "is_public": true,
+  "is_first_party": false
+}

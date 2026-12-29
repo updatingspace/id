@@ -48,6 +48,9 @@ async fn main() -> Result<()> {
     {
         app = app.merge(id_runtime::internal_identity_http::router(config));
     }
+    if let Some(registration) = id_runtime::universe_registration::router(client.clone())? {
+        app = app.merge(registration);
+    }
     let admin_read_enabled =
         if let Some(config) = id_runtime::admin_http::AdminReadConfig::from_env(client.clone())? {
             app = app.merge(id_runtime::admin_http::router(config));
