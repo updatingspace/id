@@ -77,25 +77,25 @@ fn page(status: StatusCode, content: &str) -> Response {
     ],Html(html)).into_response()
 }
 
-async fn operator(config: &Config, headers: &HeaderMap) -> Result<(String, i32), Response> {
+async fn operator(config: &Config, headers: &HeaderMap) -> Result<(String, i32), Box<Response>> {
     let now = SystemTime::now();
     if now
         .duration_since(UNIX_EPOCH)
         .map_or(true, |d| d.as_secs() >= config.until)
     {
-        return Err(StatusCode::NOT_FOUND.into_response());
+        return Err(Box::new(StatusCode::NOT_FOUND.into_response()));
     }
     let Some(token) = cookie_value(headers, &config.session_cookie) else {
-        return Err(page(StatusCode::UNAUTHORIZED, LOGIN));
+        return Err(Box::new(page(StatusCode::UNAUTHORIZED, LOGIN)));
     };
     match admin_suspend::preflight(&config.client, config.codec.clone(), &token, now).await {
         Ok(Preflight::Ready { actor_id, .. }) => Ok((token, actor_id)),
-        Ok(Preflight::Unauthorized) => Err(page(StatusCode::UNAUTHORIZED, LOGIN)),
-        Ok(Preflight::Forbidden) => Err(page(
+        Ok(Preflight::Unauthorized) => Err(Box::new(page(StatusCode::UNAUTHORIZED, LOGIN))),
+        Ok(Preflight::Forbidden) => Err(Box::new(page(
             StatusCode::FORBIDDEN,
             "<p>Нужна активная сессия сотрудника с правами суперпользователя и подтверждённым MFA.</p>",
-        )),
-        Err(_) => Err(page(StatusCode::SERVICE_UNAVAILABLE, UNAVAILABLE)),
+        ))),
+        Err(_) => Err(Box::new(page(StatusCode::SERVICE_UNAVAILABLE, UNAVAILABLE))),
     }
 }
 
@@ -120,7 +120,7 @@ fn preview(digest: &str) -> Response {
 
 async fn review(State(config): State<Arc<Config>>, headers: HeaderMap) -> Response {
     if let Err(response) = operator(&config, &headers).await {
-        return response;
+        return *response;
     }
     let spec = &config.spec;
     match admin_oidc_client::by_client_id(&config.client, spec.client_id.clone()).await {
@@ -181,7 +181,7 @@ async fn register(
     }
     let (token, actor) = match operator(&config, &headers).await {
         Ok(value) => value,
-        Err(response) => return response,
+        Err(response) => return *response,
     };
     match config
         .budget
