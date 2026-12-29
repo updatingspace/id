@@ -123,6 +123,7 @@ pub mod token_cleanup;
 pub mod totp_setup;
 pub mod totp_setup_http;
 pub(crate) mod tx_retry;
+pub mod universe_registration;
 pub mod ymq;
 use anyhow::{Context, Result, bail};
 use std::{env, time::Duration};

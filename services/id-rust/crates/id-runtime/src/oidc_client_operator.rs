@@ -45,7 +45,7 @@ pub struct ClientSpec {
 impl ClientSpec {
     /// Hash the validated typed configuration, not the input JSON formatting.
     /// Field order and expanded defaults are stable; array order remains exact.
-    fn review_digest(&self) -> Result<String> {
+    pub(crate) fn review_digest(&self) -> Result<String> {
         self.validate()?;
         let mut hash = Sha256::new();
         hash.update(b"id-oidc-client-spec-v1\0");
